@@ -6,7 +6,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
         ...options,
     });
     if (!res.ok) {
-        const error = await res.json().catch(() => ({}));
+        const error = await res.json().catch(() => ({})) as { message?: string };
         throw new Error(error.message || `HTTP ${res.status}`);
     }
     return res.json();

@@ -17,7 +17,7 @@ export function ReportsPage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ prompt: userMsg }),
             });
-            const data = await res.json();
+            const data = await res.json() as { response?: string };
             setChatHistory(prev => [...prev, { role: 'ai', text: data.response || 'No response' }]);
         } catch {
             setChatHistory(prev => [...prev, { role: 'ai', text: 'Error generating report' }]);

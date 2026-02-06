@@ -23,10 +23,12 @@ export const onRequestPut: PagesFunction<Env> = async (context) => {
     const id = context.params.id as string;
     try {
         const body = await context.request.json() as { name?: string; description?: string };
+        const name = body.name ?? null;
+        const description = body.description ?? null;
         const [project] = await sql`
       UPDATE projects
-      SET name = COALESCE(${body.name}, name),
-          description = COALESCE(${body.description}, description),
+      SET name = COALESCE(${name}, name),
+          description = COALESCE(${description}, description),
           updated_at = NOW()
       WHERE id = ${id}
       RETURNING *
