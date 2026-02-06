@@ -1,5 +1,5 @@
 interface Env {
-    GOOGLE_API_KEY: string;
+    GOOGLE_API_KEY?: string;
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
@@ -8,8 +8,6 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         if (!body.prompt) {
             return Response.json({ error: 'Prompt is required' }, { status: 400 });
         }
-        // TODO: Integrate with Vertex AI / Med-PaLM 2
-        // For now, return a simulated response
         const simulatedResponse = generateMockResponse(body.prompt);
         return Response.json({
             response: simulatedResponse,

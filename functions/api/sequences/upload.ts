@@ -1,11 +1,11 @@
 import postgres from 'postgres';
 
 interface Env {
-    HYPERDRIVE: Hyperdrive;
+    DATABASE_URL: string;
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
-    const sql = postgres(context.env.HYPERDRIVE.connectionString);
+    const sql = postgres(context.env.DATABASE_URL, { ssl: 'require' });
     try {
         const formData = await context.request.formData();
         const file = formData.get('file') as File | null;
@@ -16,10 +16,11 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         const content = await file.text();
         const sequenceType = detectSequenceType(content);
         const [sequence] = await sql`
-      INSERT INTO sequences (project_id, name, sequence_type, file_size, metadata)
-      VALUES (${projectId || null}, ${file.name}, ${sequenceType}, ${file.size}, ${JSON.stringify({ lines: content.split('\n').length })})
-      RETURNING id, name, sequence_type, created_at
-    `;
+            INSERT INTO sequences (project_id, name, sequence_type, file_size, metadata)
+            VALUES (${projectId || null}, ${file.name}, ${sequenceType}, ${file.size}, ${JSON.stringify({ lines: content.split('\n').length })})
+            RETURNING id, name, sequence_type, created_at
+        `;
+        await sql.end();
         return Response.json({
             sequence,
             message: 'Sequence uploaded successfully',

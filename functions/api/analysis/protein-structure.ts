@@ -1,20 +1,19 @@
 import postgres from 'postgres';
 
 interface Env {
-    HYPERDRIVE: Hyperdrive;
-    GOOGLE_API_KEY: string;
+    DATABASE_URL: string;
 }
 
 export const onRequestPost: PagesFunction<Env> = async (context) => {
-    const sql = postgres(context.env.HYPERDRIVE.connectionString);
+    const sql = postgres(context.env.DATABASE_URL, { ssl: 'require' });
     try {
         const body = await context.request.json() as { sequence_id: number; project_id: number };
         const [job] = await sql`
-      INSERT INTO analysis_jobs (project_id, job_type, status, input_data)
-      VALUES (${body.project_id}, 'protein_structure', 'pending', ${JSON.stringify({ sequence_id: body.sequence_id })})
-      RETURNING id, job_type, status, created_at
-    `;
-        // TODO: Call AlphaFold API for structure prediction
+            INSERT INTO analysis_jobs (project_id, job_type, status, input_data)
+            VALUES (${body.project_id}, 'protein_structure', 'pending', ${JSON.stringify({ sequence_id: body.sequence_id })})
+            RETURNING id, job_type, status, created_at
+        `;
+        await sql.end();
         return Response.json({
             job,
             message: 'Protein structure prediction job queued',

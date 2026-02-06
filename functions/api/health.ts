@@ -1,5 +1,5 @@
 interface Env {
-    HYPERDRIVE: Hyperdrive;
+    DATABASE_URL: string;
 }
 
 export const onRequest: PagesFunction<Env> = async () => {

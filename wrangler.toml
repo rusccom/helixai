@@ -1,12 +1,10 @@
 name = "helixai"
 compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "./dist"
-
-[[hyperdrive]]
-binding = "HYPERDRIVE"
-id = "YOUR_HYPERDRIVE_ID"  # Replace after: npx wrangler hyperdrive create helix-db --connection-string="..."
 
 [vars]
 ENVIRONMENT = "production"
 
-# Add secrets via dashboard: GOOGLE_API_KEY, DATABASE_URL
+# Add DATABASE_URL secret via Cloudflare Dashboard:
+# Settings → Variables and Secrets → Add → DATABASE_URL = postgres://...
